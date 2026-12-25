@@ -76,11 +76,18 @@ fn prompt_options(msg: &str, codes: Vec<char>) -> char {
     entry.chars().next().unwrap().to_ascii_uppercase()
 }
 
+/// Finds the field type option that matches `entry`, ignoring ASCII case.
+fn find_field_type_option<'a>(entry: &str, options: &[&'a str]) -> Option<&'a str> {
+    options
+        .iter()
+        .copied()
+        .find(|option| option.eq_ignore_ascii_case(entry))
+}
+
 fn prompt_field_type(msg: &str, codes: Vec<&str>) -> tantivy::schema::Type {
     let options = codes.join("/");
     let predicate = |entry: &str| {
-        // TODO make case-insensitive, currently has to match the options precisely
-        if codes.contains(&entry) {
+        if find_field_type_option(entry, &codes).is_some() {
             Ok(())
         } else {
             Err(format!("Invalid input. Options are ({})", options))
@@ -88,7 +95,8 @@ fn prompt_field_type(msg: &str, codes: Vec<&str>) -> tantivy::schema::Type {
     };
     let message = format!("{} ({})", msg, options);
     let prompt_output = prompt_input(&message, predicate);
-    match prompt_output.to_ascii_uppercase().as_ref() {
+    let option = find_field_type_option(&prompt_output, &codes).unwrap();
+    match option.to_ascii_uppercase().as_str() {
         "TEXT" => Type::Str,
         "BOOL" => Type::Bool,
         "U64" => Type::U64,
@@ -505,4 +513,27 @@ fn run_new_interactive(directory: PathBuf) -> tantivy::Result<()> {
     }
     let schema = schema_builder.build();
     create_index_with_schema(directory, schema)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn field_type_options_match_case_insensitively() {
+        let codes = vec!["Text", "u64", "bool", "IpAddr"];
+        assert_eq!(find_field_type_option("text", &codes), Some("Text"));
+        assert_eq!(find_field_type_option("TEXT", &codes), Some("Text"));
+        assert_eq!(find_field_type_option("U64", &codes), Some("u64"));
+        assert_eq!(find_field_type_option("Bool", &codes), Some("bool"));
+        assert_eq!(find_field_type_option("ipaddr", &codes), Some("IpAddr"));
+    }
+
+    #[test]
+    fn invalid_field_type_options_are_rejected() {
+        let codes = vec!["Text", "u64", "bool", "IpAddr"];
+        assert_eq!(find_field_type_option("integer", &codes), None);
+        assert_eq!(find_field_type_option("", &codes), None);
+        assert_eq!(find_field_type_option("tex", &codes), None);
+    }
 }
