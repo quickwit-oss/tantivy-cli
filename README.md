@@ -237,6 +237,13 @@ tantivy search -i wikipedia-index -q "barack obama"
 tantivy search -i hdfs --query "*" --agg '{"severities":{"terms":{"field":"severity_text"}}}'
 ```
 
+Use `-n` (or `--num_hits`) to print only the `n` most relevant documents, ordered by score,
+like the `nhits` parameter of the `serve` command.
+
+```bash
+tantivy search -i wikipedia-index -q "barack obama" -n 20
+```
+
 # Benchmark the index: `bench`
 
 Tantivy's cli provides a simple benchmark tool.
