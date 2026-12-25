@@ -103,6 +103,12 @@ fn main() {
                     .value_name("agg")
                     .help("Aggregation request as JSON")
                     .required(false))
+                .arg(Arg::new("num_hits")
+                    .short('n')
+                    .long("num_hits")
+                    .value_name("num_hits")
+                    .help("Maximum number of hits to print (defaults to all matching documents)")
+                    .value_parser(clap::builder::RangedU64ValueParser::<usize>::new().range(1..)))
         )
         .subcommand(
             Command::new("inspect")
