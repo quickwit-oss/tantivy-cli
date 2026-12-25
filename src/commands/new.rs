@@ -107,6 +107,12 @@ fn prompt_yn(msg: &str) -> bool {
     prompt_options(msg, vec!['Y', 'N']) == 'Y'
 }
 
+const FAST_FIELD_PROMPT: &str = "Should the field be fast? A fast field is tantivy's docvalues: the value is also stored in a column to sort and filter on it";
+
+fn prompt_fast_field() -> bool {
+    prompt_yn(FAST_FIELD_PROMPT)
+}
+
 fn prompt_tokenizer_or_default() -> String {
     let tokenizer = prompt_input("Tokenizer (enter for default)", |_| Ok(()));
     if tokenizer.trim().is_empty() {
@@ -121,7 +127,7 @@ fn ask_add_field_text(field_name: &str, schema_builder: &mut SchemaBuilder) {
     if prompt_yn("Should the field be stored") {
         text_options = text_options.set_stored();
     }
-    if prompt_yn("Should the field be fast") {
+    if prompt_fast_field() {
         text_options = text_options.set_fast(None);
     }
 
@@ -161,7 +167,7 @@ fn ask_add_num_field_with_options(
     if prompt_yn("Should the field be stored") {
         int_options = int_options.set_stored();
     }
-    if prompt_yn("Should the field be fast") {
+    if prompt_fast_field() {
         int_options = int_options.set_fast();
     }
     if prompt_yn("Should the field be indexed") {
@@ -230,7 +236,7 @@ fn ask_add_field_date(field_name: &str, schema_builder: &mut SchemaBuilder) {
         date_options = date_options.set_stored();
     }
 
-    if prompt_yn("Should the field be fast") {
+    if prompt_fast_field() {
         date_options = date_options.set_fast();
     }
 
@@ -247,7 +253,7 @@ fn ask_add_field_ip(field_name: &str, schema_builder: &mut SchemaBuilder) {
         ip_addr_options = ip_addr_options.set_stored();
     }
 
-    if prompt_yn("Should the field be fast") {
+    if prompt_fast_field() {
         ip_addr_options = ip_addr_options.set_fast();
     }
 
@@ -312,7 +318,7 @@ fn compare_inferred_fields(left: &InferredField, right: &InferredField) -> Order
 
 fn add_inferred_text_field(field_name: &str, schema_builder: &mut SchemaBuilder) {
     let mut text_options = TextOptions::default().set_stored();
-    if prompt_yn("Should the field be fast") {
+    if prompt_fast_field() {
         text_options = text_options.set_fast(None);
     }
 
@@ -339,7 +345,7 @@ fn add_inferred_numeric_field(
     schema_builder: &mut SchemaBuilder,
 ) {
     let mut options = NumericOptions::default().set_stored();
-    if prompt_yn("Should the field be fast") {
+    if prompt_fast_field() {
         options = options.set_fast();
     }
     if prompt_yn("Should the field be indexed") {
@@ -365,7 +371,7 @@ fn add_inferred_numeric_field(
 
 fn add_inferred_date_field(field_name: &str, schema_builder: &mut SchemaBuilder) {
     let mut options = DateOptions::default().set_stored();
-    if prompt_yn("Should the field be fast") {
+    if prompt_fast_field() {
         options = options.set_fast();
     }
     if prompt_yn("Should the field be indexed") {
@@ -376,7 +382,7 @@ fn add_inferred_date_field(field_name: &str, schema_builder: &mut SchemaBuilder)
 
 fn add_inferred_ip_field(field_name: &str, schema_builder: &mut SchemaBuilder) {
     let mut options = IpAddrOptions::default().set_stored();
-    if prompt_yn("Should the field be fast") {
+    if prompt_fast_field() {
         options = options.set_fast();
     }
     if prompt_yn("Should the field be indexed") {
@@ -387,7 +393,7 @@ fn add_inferred_ip_field(field_name: &str, schema_builder: &mut SchemaBuilder) {
 
 fn add_inferred_json_field(field_name: &str, schema_builder: &mut SchemaBuilder) {
     let mut json_options: JsonObjectOptions = STORED.into();
-    if prompt_yn("Should the field be fast") {
+    if prompt_fast_field() {
         json_options = json_options.set_fast(None);
     }
     if prompt_yn("Should the field be indexed") {
